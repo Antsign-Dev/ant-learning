@@ -380,6 +380,7 @@ function renderAuth() {
       '<label class="fld">รหัสพนักงาน<input id="lu" name="username" autocomplete="username" placeholder="เช่น S0001" required></label>' +
       '<label class="fld">PIN<input id="lp" name="password" type="password" inputmode="numeric" autocomplete="current-password" required></label>' +
       '<button class="btn k" id="lb">เข้าสู่ระบบ →</button></form><p class="err" id="lerr" hidden></p>' +
+      '<p class="demo" style="border-left-color:var(--ink)">ใช้รหัสพนักงาน + PIN ชุดเดียวกับทุกแอพ · ผู้บริหารที่รหัสซ้ำ 2 บริษัท ต่อท้าย .1 (THE 101) หรือ .2 (มดงานการป้าย) เช่น S0000.1</p>' +
       (DEMO ? '<p class="demo">โหมดตัวอย่าง — ยังไม่ได้เชื่อมระบบผู้ใช้จริง ข้อมูลไม่ถูกบันทึก · ลอง <b>S0001</b> PIN <b>123456</b> (แอดมิน) หรือ <b>ANT016</b> PIN <b>1111</b> (พนักงาน)</p>' : '');
     $('#loginF').addEventListener('submit', onLogin);
     return;
@@ -400,8 +401,7 @@ async function onLogin(e) {
     const j = await api('login', { u: $('#lu').value, p: $('#lp').value, from: 'hub' });
     S = { t: j.token, exp: j.exp, user: j.user }; LS.set('ant.sso', S); setApps(j.apps);
     render(); toast('เข้าสู่ระบบแล้ว');
-    const next = new URLSearchParams(location.search).get('next');
-    if (next && next.startsWith('https://antsign-dev.github.io/')) setTimeout(() => { location.href = next; }, 600);
+    if (NEXT) setTimeout(() => { location.href = NEXT; }, 600);
     else if (location.hash === '#admin' && isAdmin()) setTimeout(() => $('#admin').scrollIntoView({ behavior: 'smooth' }), 300);
   } catch (err) { er.textContent = String(err); er.hidden = false; b.disabled = false; }
 }
@@ -664,8 +664,11 @@ function render() {
   if (adm) loadUsers();
 }
 render();
+const NEXT = (() => { const n = new URLSearchParams(location.search).get('next'); return n && n.startsWith('https://antsign-dev.github.io/') ? n : ''; })();
+if (NEXT && !S) toast('เข้าสู่ระบบก่อน แล้วระบบจะพากลับไปแอพที่เปิดค้างไว้');
 if (S) api('me').then(j => {
   S.user = j.user; LS.set('ant.sso', S); setApps(j.apps); render();
+  if (NEXT) { toast('กำลังกลับไปแอพ…'); setTimeout(() => { location.href = NEXT; }, 400); return; }
   if (location.hash === '#admin' && isAdmin()) setTimeout(() => $('#admin').scrollIntoView({ behavior: 'smooth' }), 300);
 }).catch(() => {});
 }

@@ -13,6 +13,7 @@
  *     const r = await AntSSO.login(id, pin)  → { user, allowed, key, akey }   (ตรวจ user+PIN ที่ระบบกลาง)
  *     const r = await AntSSO.resume()        → เหมือนข้างบน ถ้าเข้าระบบที่หน้ารวมแอพไว้แล้ว / null ถ้ายังไม่เข้า
  *     AntSSO.logout()                        → ออกจากระบบทุกแอพ
+ *     AntSSO.start(r => เปิดแอพ, ข้อความ => แสดง, ปุ่ม)  → ปุ่ม "เริ่มต้นระบบ" (ใช้บัญชีจากหน้า Ant-Learning)
  *
  * user = { code, nick, name, dept, pos, co, role, apps } · key = กุญแจเนื้อหาของแอพ · akey = กุญแจแอดมิน (เฉพาะแอดมิน)
  * แอพที่ยังไม่ได้ลงทะเบียน: เพิ่มที่หน้ารวมแอพ → จัดการผู้ใช้ → แท็บ "แอพ"
@@ -66,7 +67,22 @@
       if (s && API_URL) { try { await call('logout', { t: s.t }); } catch (e) {} }
       if (go) location.href = HUB_URL;
     },
-    ready(fn) { if (S.user) fn({ user: S.user, key: S.key, akey: S.akey }); else waiters.push(fn); }
+    ready(fn) { if (S.user) fn({ user: S.user, key: S.key, akey: S.akey }); else waiters.push(fn); },
+    /** ปุ่ม "เริ่มต้นระบบ": เข้าระบบที่ Ant-Learning แล้ว → เปิดแอพเลย · ยังไม่เข้า → ไปหน้า Ant-Learning แล้วกลับมาเอง */
+    async start(apply, msg, btn) {
+      msg = msg || (() => {});
+      const off = v => { if (btn) btn.disabled = v; };
+      off(true); msg('กำลังตรวจสิทธิ์…');
+      let r;
+      try { r = await S.resume(); } catch (e) { msg('❌ ' + e); off(false); return; }
+      if (r && r.allowed) {
+        try { await apply(r); msg(''); } catch (e) { msg('❌ ' + (e && e.message || e)); }
+        off(false); return;
+      }
+      if (r) { msg('❌ ' + (r.error || ('บัญชี ' + r.user.code + ' ยังไม่มีสิทธิ์เปิดแอพนี้ ติดต่อแอดมินที่หน้า Ant-Learning'))); off(false); return; }
+      msg('กำลังไปหน้าเข้าสู่ระบบ Ant-Learning…');
+      location.href = HUB_URL + '?next=' + encodeURIComponent(location.href);
+    }
   };
   function done(r) {
     S.user = r.user; S.key = r.key; S.akey = r.akey;
