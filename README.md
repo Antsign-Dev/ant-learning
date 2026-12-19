@@ -1,24 +1,79 @@
-# Ant-Learning · มดงานการป้าย
+# Ant-Learning · ระบบผู้ใช้กลางของมดงานการป้าย
 
-ศูนย์เรียนรู้ของบริษัท มดงานการป้าย เปิดลิงก์เดียวแล้วเห็นทุกแอพ
+**สร้างผู้ใช้ที่นี่ที่เดียว ใช้ได้ทุกแอพ** — รหัสพนักงาน + PIN มาจากระบบนี้ ไม่ต้องสร้างซ้ำในแอพไหน
+ลบ/ปิด/ตั้งวันหมดอายุที่นี่ → ทุกแอพเข้าไม่ได้ทันที · แอพใหม่ลงทะเบียนที่นี่ แล้วดึงผู้ใช้จากระบบนี้อัตโนมัติ
 
-## แอพในหน้านี้
-| แอพ | ลิงก์ |
+```
+            หน้ารวมแอพ Ant-Learning (เพิ่ม/ลบผู้ใช้ · มอบสิทธิ์ · ลงทะเบียนแอพ)
+                              │
+                  Google Sheet "Ant-Learning Users"  ← ผู้ใช้ทั้งหมด + สิทธิ์ + กุญแจแอพ
+          ┌──────────────┬────┴─────────┬───────────────┬──────────────┐
+   ห้องเรียนวัสดุ 3D   E-Learning     ร้านเคลื่อนที่ 3D    อนันตรา        แอพใหม่
+   (ant-sso.js)      (ant-sso.js)    (ant-sso.js)     (หลังบ้าน +      (ant-sso.js
+                                                      AntLearning_Client.gs)  1 บรรทัด)
+```
+
+## ไฟล์ในชุดนี้
+| ไฟล์ | ใส่ที่ไหน |
 |---|---|
-| ห้องเรียนวัสดุป้าย 3D (Sign Material Lab 3D) | https://antsign-dev.github.io/sign-learning/ |
-| E-Learning ฝ่ายผลิต | https://antsign-dev.github.io/sign-machine-learning/ |
-| ร้านเคลื่อนที่ 3D (Container Sign Showroom) | https://antsign-dev.github.io/sign-shop-3D/ |
-| ปฏิทินวันหยุด 2570 | https://antsign-dev.github.io/Calendar_system/ |
-| อนันตรา · ดูงานลูกค้า (อยู่ในเมนู ☰) | https://antsign-dev.github.io/mdngan-sign-system-anan/ |
+| `index.html`, `ant-sso.js`, `favicon.png`, `apple-touch-icon.png`, `.nojekyll` | repo `ant-learning` (GitHub Pages) |
+| `apps-script/AntLearning_Users.gs` | Apps Script ของชีต "Ant-Learning Users" (หลังบ้านกลาง) |
+| `apps-script/AntLearning_Client.gs` | Apps Script ของแอพที่มีหลังบ้านเอง เช่น อนันตรา |
+| `patched-apps/` (ไฟล์แยก) | index.html ใหม่ของ sign-learning · sign-machine-learning · sign-shop-3D |
 
-## เอาขึ้น GitHub Pages
-1. สร้าง repo ใหม่ใน `antsign-dev` เช่น `ant-learning` (Public)
-2. อัปโหลดไฟล์ทั้งหมดในโฟลเดอร์นี้ (`index.html`, `favicon.png`, `apple-touch-icon.png`, `.nojekyll`, `README.md`)
-3. ไปที่ **Settings → Pages** → Source: `Deploy from a branch` → Branch: `main` / `(root)` → Save
-4. รอ 1–2 นาที แล้วเปิด `https://antsign-dev.github.io/ant-learning/`
+---
 
-> ถ้าตั้งชื่อ repo เป็น `antsign-dev.github.io` ลิงก์จะสั้นเป็น `https://antsign-dev.github.io/`
+## ลำดับการเปิดใช้ (ทำตามลำดับ — อย่าอัปแอพที่แก้แล้วก่อนขั้นที่ 3)
 
-## เพิ่มแอพใหม่
-ใน `index.html` คัดลอกบล็อก `<a class="app c3" ...> ... </a>` หนึ่งอัน แล้วแก้ `href` ชื่อแอพ คำอธิบาย และรูป
-ถ้าจะเพิ่มลิงก์ในเมนู ☰ อื่นๆ ให้คัดลอกบล็อก `<a class="mi" ...>` ในส่วน `<div class="panel">`
+### 1 · ตั้งหลังบ้านกลาง (~10 นาที)
+1. สร้าง Google Sheet ใหม่ ชื่อ `Ant-Learning Users` (แชร์เฉพาะแอดมิน/HR)
+2. ส่วนขยาย → Apps Script → ลบโค้ดเดิม → วาง `apps-script/AntLearning_Users.gs` → บันทึก
+3. กลับไปที่ชีต รีเฟรช → เมนู **🐜 Ant-Learning → ⚙️ ตั้งค่าครั้งแรก** → อนุญาตสิทธิ์ → **จด PIN ของ S0001** (แสดงครั้งเดียว)
+4. Deploy → New deployment → **Web app** → Execute as **Me** · Who has access **Anyone** → Deploy → คัดลอก URL `…/exec`
+
+### 2 · เปิดหน้ารวมแอพ
+1. ใส่ URL `/exec` ใน `index.html` และ `ant-sso.js` (ค้นหา `const API_URL = '';`)
+2. อัปโหลดชุดนี้ขึ้น repo `ant-learning` → Settings → Pages → `main` / `(root)`
+3. เปิด `https://antsign-dev.github.io/ant-learning/` → เข้าด้วย **S0001** + PIN ที่จด → **เปลี่ยน PIN**
+
+### 3 · ย้ายผู้ใช้และกุญแจเข้าระบบกลาง (ครั้งเดียว)
+1. **จัดการผู้ใช้ → นำเข้าจากไฟล์กุญแจเดิม** → เลือก `ระบบล็อกอินพนักงาน_กุญแจ_ห้ามแชร์.json`
+   → ทุกคนเข้าได้ด้วย **PIN เดิม** (ไฟล์อ่านในเครื่อง ส่งตรงไปชีตของบริษัท PIN ถูกเข้ารหัสทันที)
+2. แท็บ **แอพ** → **แก้ไข** แต่ละแอพ → วางกุญแจจากไฟล์ `กุญแจแอพ_สำหรับAnt-Learning_ห้ามแชร์.txt`
+3. ให้สิทธิ์ "ร้านเคลื่อนที่ 3D" แก่คนที่เคยเข้าได้ (ดูรายชื่อในไฟล์กุญแจแอพ) และมอบสิทธิ์แอดมินให้คนที่ต้องการ
+4. แก้ชื่อของ S0001 (ตอนตั้งค่าครั้งแรกระบบใส่ชื่อว่า "แอดมิน")
+
+### 4 · อัปแอพที่แก้แล้ว
+อัป `index.html` ใน `patched-apps/<repo>/` ทับไฟล์เดิมของแต่ละ repo:
+| repo | รหัสแอพ | เปลี่ยนอะไร |
+|---|---|---|
+| sign-learning | `sml` | ล็อกอินตรวจที่ระบบกลาง · ถอดรายชื่อพนักงาน 80 คนออกจากไฟล์ · เข้าจากหน้ารวมแล้วเข้าได้เลย · แอดมินแก้เนื้อหาได้เหมือนเดิม |
+| sign-machine-learning | `el` | เหมือนกัน · Log การเรียนยังส่งเข้า Learning Log เดิม |
+| sign-shop-3D | `shop` | เหมือนกัน · ปุ่ม "จัดการผู้ใช้" ในแอพพามาที่หน้ารวมแอพ |
+
+หน้าล็อกอินของแต่ละแอพยังอยู่ — พนักงานพิมพ์รหัส + PIN เดิม แต่ตรวจที่ระบบกลาง
+
+### 5 · อนันตรา (มีหลังบ้านของตัวเอง)
+1. ในโปรเจกต์ Apps Script ของอนันตรา: + → Script → วาง `apps-script/AntLearning_Client.gs` → ใส่ `ANT_API`
+2. ในฟังก์ชัน login เดิม แทนการค้นหาผู้ใช้ในชีตด้วย `const r = antLogin(b.user, b.pass, 'anan'); if (!r.allowed) throw r.error || 'ไม่มีสิทธิ์';`
+3. ลูกค้า: สร้างเป็นผู้ใช้ในระบบกลาง ให้สิทธิ์เฉพาะ "อนันตรา" และตั้ง **หมดอายุ**
+
+---
+
+## แอพใหม่ในอนาคต
+1. หน้ารวมแอพ → จัดการผู้ใช้ → แท็บ **แอพ** → **+ เพิ่มแอพใหม่** (รหัส ชื่อ ลิงก์ และกุญแจถ้ามี)
+2. วาง **บรรทัดเชื่อม** ที่ระบบให้ ใน `<head>` ของแอพ:
+   ```html
+   <script src="https://antsign-dev.github.io/ant-learning/ant-sso.js" data-app="รหัสแอพ" charset="utf-8"></script>
+   ```
+   แอพจะมีหน้าเข้าสู่ระบบ Ant-Learning ทันที · อ่านผู้ใช้ในโค้ดด้วย `AntSSO.ready(({user, key}) => { … })`
+3. ให้สิทธิ์แอพนั้นแก่ผู้ใช้ในแท็บ **ผู้ใช้** — การ์ดของแอพขึ้นในหน้ารวมแอพเอง
+
+แอพที่มีหน้าล็อกอินของตัวเอง: ใส่ `data-gate="0"` แล้วเรียก `await AntSSO.login(รหัส, PIN)` / `await AntSSO.resume()`
+แอพที่มีหลังบ้าน Apps Script: ใช้ `antLogin()` / `antVerify()` จาก `AntLearning_Client.gs`
+
+## กฎกันพลาด
+- ลบหรือลดสิทธิ์ตัวเองไม่ได้ · ต้องมีแอดมินที่ใช้งานอย่างน้อย 1 คนเสมอ
+- PIN ผิด 5 ครั้งล็อก 15 นาที · เข้าระบบอยู่ได้ 6 ชั่วโมง แล้วต้องเข้าใหม่
+- ทุกการเข้าระบบ เปิดแอพ เพิ่ม/แก้/ลบ บันทึกในชีต `Log`
+- กุญแจแอพเก็บใน Script properties ของหลังบ้านกลาง ส่งให้เฉพาะผู้มีสิทธิ์ ไม่อยู่ในไฟล์บน GitHub
